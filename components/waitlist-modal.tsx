@@ -18,6 +18,7 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
   const [acceptPrivacy, setAcceptPrivacy] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -25,13 +26,30 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
 
     setIsSubmitting(true)
     try {
-      // Here you can add your waitlist API call
-      console.log("Joining waitlist with email:", email, "Privacy accepted:", acceptPrivacy)
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      setErrorMessage(null)
+      // Call backend to trigger Resend welcome email
+      const res = await fetch("/api/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      })
+
+      if (!res.ok) {
+        let apiError = "Failed to register to waitlist"
+        try {
+          const body = await res.json()
+          if (body?.error) apiError = body.error
+        } catch (_) {
+          // ignore json parse error
+        }
+        throw new Error(apiError)
+      }
+
       setIsSubmitted(true)
     } catch (error) {
       console.error("Error joining waitlist:", error)
+      const message = error instanceof Error ? error.message : "Something went wrong. Please try again."
+      setErrorMessage(message)
     } finally {
       setIsSubmitting(false)
     }
@@ -77,6 +95,11 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
                 disabled={isSubmitting}
               />
             </div>
+            {errorMessage && (
+              <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {errorMessage}
+              </div>
+            )}
             <div className="flex items-start space-x-2">
               <Checkbox
                 id="privacy-policy"
