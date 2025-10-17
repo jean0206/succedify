@@ -15,7 +15,7 @@ export const translations = {
         title: "Find the Perfect Internal Replacement in",
         titleHighlight: "Seconds",
         description:
-          "Succedify uses advanced AI to analyze your workforce and instantly identify the best internal candidates when positions open up. Save time, reduce costs, and retain top talent.",
+          "Succedify is an AI tool designed to instantly identify the best internal successors within your company. Accelerate succession planning, save time, and strengthen your internal talent pipeline.",
         startTrial: "Start Free Trial",
         watchDemo: "Watch Demo",
         trialInfo: "No credit card required • 14-day free trial • Cancel anytime",
